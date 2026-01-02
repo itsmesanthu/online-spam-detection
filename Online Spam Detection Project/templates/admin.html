@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Spam Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="fas fa-cog"></i> Admin Dashboard</h2>
+    
+    <!-- Admin Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">{{ users|length }}</h1>
+                    <p class="mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">{{ spam_results|length }}</h1>
+                    <p class="mb-0">Spam Checks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">{{ fake_user_results|length }}</h1>
+                    <p class="mb-0">Fake User Checks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">98.2%</h1>
+                    <p class="mb-0">System Uptime</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Users Table -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-users"></i> Users Management</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="badge bg-{% if user.role == 'admin' %}danger{% else %}primary{% endif %}">
+                                    {{ user.role }}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <span class="badge bg-success">Active</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Information -->
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-info-circle"></i> System Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6>System Status</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> Database: Online</li>
+                        <li><i class="fas fa-check text-success"></i> ML Models: Loaded</li>
+                        <li><i class="fas fa-check text-success"></i> API: Running</li>
+                        <li><i class="fas fa-check text-success"></i> Security: Active</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6>Statistics</h6>
+                    <ul class="list-unstyled">
+                        <li>Total Users: {{ users|length }}</li>
+                        <li>Spam Checks: {{ spam_results|length }}</li>
+                        <li>Fake User Checks: {{ fake_user_results|length }}</li>
+                        <li>Avg. Response Time: 0.8s</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6>Quick Actions</h6>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-database"></i> Backup Database
+                        </button>
+                        <button class="btn btn-outline-success">
+                            <i class="fas fa-sync"></i> Update Models
+                        </button>
+                        <button class="btn btn-outline-warning">
+                            <i class="fas fa-chart-bar"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

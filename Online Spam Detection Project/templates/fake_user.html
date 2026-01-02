@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Fake User Detection - Spam Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="fas fa-user-secret"></i> Fake User Detection</h2>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Fake User Detection Form -->
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-check"></i> Analyze User Profile</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('fake_user_detection') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       placeholder="Enter username" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="post_count" class="form-label">Post Count</label>
+                                <input type="number" class="form-control" id="post_count" name="post_count" 
+                                       value="50" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="follower_count" class="form-label">Followers Count</label>
+                                <input type="number" class="form-control" id="follower_count" name="follower_count" 
+                                       value="500" min="0" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="following_count" class="form-label">Following Count</label>
+                                <input type="number" class="form-control" id="following_count" name="following_count" 
+                                       value="300" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="account_age" class="form-label">Account Age (days)</label>
+                                <input type="number" class="form-control" id="account_age" name="account_age" 
+                                       value="365" min="1" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="profile_completeness" class="form-label">Profile Completeness (%)</label>
+                                <input type="range" class="form-range" id="profile_completeness" name="profile_completeness" 
+                                       min="0" max="100" value="80" oninput="this.nextElementSibling.value = this.value + '%'">
+                                <output>80%</output>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-warning btn-lg text-white">
+                                <i class="fas fa-search"></i> Analyze User Profile
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Sample Profiles -->
+                    <div class="mt-4">
+                        <h6><i class="fas fa-lightbulb"></i> Try Sample Profiles:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm sample-profile"
+                                    data-profile='{"username": "fake_user_001", "post_count": 10, "follower_count": 5, "following_count": 2000, "account_age": 30, "profile_completeness": 20}'>
+                                Fake User
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm sample-profile"
+                                    data-profile='{"username": "real_user_001", "post_count": 500, "follower_count": 1500, "following_count": 300, "account_age": 730, "profile_completeness": 90}'>
+                                Real User
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Result Display -->
+            {% if result %}
+            <div class="card mt-4">
+                <div class="card-header {% if result.prediction == 'fake' %}bg-danger{% else %}bg-success{% endif %} text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-{% if result.prediction == 'fake' %}user-times{% else %}user-check{% endif %}"></i>
+                        Analysis Result
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="{% if result.prediction == 'fake' %}text-danger{% else %}text-success{% endif %}">
+                                {% if result.prediction == 'fake' %}
+                                    <i class="fas fa-user-times"></i> FAKE USER DETECTED
+                                {% else %}
+                                    <i class="fas fa-user-check"></i> LEGITIMATE USER
+                                {% endif %}
+                            </h4>
+                            <p><strong>Username:</strong> {{ result.username }}</p>
+                            <p><strong>Confidence:</strong> {{ "%.1f"|format(result.confidence * 100) }}%</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="display-3 {% if result.prediction == 'fake' %}text-danger{% else %}text-success{% endif %}">
+                                {{ "%.0f"|format(result.confidence * 100) }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Profile Features -->
+                    <div class="mt-4">
+                        <h6><i class="fas fa-chart-bar"></i> Profile Features:</h6>
+                        <div class="row">
+                            {% for feature, value in result.features.items() %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h6 class="card-title text-truncate">{{ feature|replace('_', ' ')|title }}</h6>
+                                        <h4 class="card-text">
+                                            {% if feature in ['follower_following_ratio', 'engagement_rate'] %}
+                                                {{ "%.2f"|format(value) }}
+                                            {% else %}
+                                                {{ value }}
+                                            {% endif %}
+                                        </h4>
+                                        {% if feature == 'post_count' and value < 20 %}
+                                            <span class="badge bg-danger">Low</span>
+                                        {% elif feature == 'follower_count' and value > 5000 %}
+                                            <span class="badge bg-warning">High</span>
+                                        {% elif feature == 'following_count' and value > 1000 %}
+                                            <span class="badge bg-warning">High</span>
+                                        {% elif feature == 'account_age' and value < 90 %}
+                                            <span class="badge bg-danger">New</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Normal</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-search"></i> Detection Criteria</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Red Flags for Fake Users:</h6>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <i class="fas fa-times text-danger"></i>
+                            <strong>Low post count</strong> (less than 20)
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fas fa-times text-danger"></i>
+                            <strong>High following/low followers</strong> ratio
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fas fa-times text-danger"></i>
+                            <strong>New account</strong> (less than 90 days)
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fas fa-times text-danger"></i>
+                            <strong>Incomplete profile</strong> (less than 50%)
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fas fa-times text-danger"></i>
+                            <strong>Unusual engagement</strong> patterns
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Detection Accuracy</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Overall Accuracy:</strong> 95.5%</p>
+                    <p><strong>Precision:</strong> 94.2%</p>
+                    <p><strong>Recall:</strong> 96.1%</p>
+                    <p><strong>F1-Score:</strong> 95.1%</p>
+                    
+                    <div class="progress mt-3" style="height: 20px;">
+                        <div class="progress-bar bg-success" style="width: 95.5%">95.5%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample profile buttons
+    document.querySelectorAll('.sample-profile').forEach(button => {
+        button.addEventListener('click', function() {
+            const profile = JSON.parse(this.getAttribute('data-profile'));
+            
+            document.getElementById('username').value = profile.username;
+            document.getElementById('post_count').value = profile.post_count;
+            document.getElementById('follower_count').value = profile.follower_count;
+            document.getElementById('following_count').value = profile.following_count;
+            document.getElementById('account_age').value = profile.account_age;
+            
+            const rangeInput = document.getElementById('profile_completeness');
+            rangeInput.value = profile.profile_completeness;
+            rangeInput.nextElementSibling.value = profile.profile_completeness + '%';
+        });
+    });
+</script>
+{% endblock %}

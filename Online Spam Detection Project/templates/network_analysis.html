@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Network Analysis - Spam Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="fas fa-project-diagram"></i> Social Network Analysis</h2>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Network Visualization -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-network-wired"></i> Network Graph Visualization</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if network_image %}
+                    <img src="data:image/png;base64,{{ network_image }}" 
+                         alt="Network Graph" 
+                         class="img-fluid rounded border"
+                         style="max-height: 500px;">
+                    {% else %}
+                    <div class="py-5">
+                        <i class="fas fa-project-diagram fa-5x text-muted mb-3"></i>
+                        <h5>Network Graph</h5>
+                        <p class="text-muted">Graph visualization will appear here</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Graph Legend -->
+                    <div class="row mt-4 justify-content-center">
+                        <div class="col-auto">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="rounded-circle bg-lightblue" style="width: 20px; height: 20px; margin-right: 10px;"></div>
+                                <span>Real Users</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="rounded-circle bg-danger" style="width: 20px; height: 20px; margin-right: 10px;"></div>
+                                <span>Fake Users</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="rounded-circle bg-orange" style="width: 20px; height: 20px; margin-right: 10px;"></div>
+                                <span>Suspicious Nodes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Network Statistics -->
+            {% if graph_data %}
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Network Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="display-6 text-primary">{{ graph_data.stats.total_nodes }}</div>
+                            <small>Total Nodes</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="display-6 text-success">{{ graph_data.stats.total_edges }}</div>
+                            <small>Total Edges</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="display-6 text-info">{{ "%.3f"|format(graph_data.stats.density) }}</div>
+                            <small>Network Density</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="display-6 text-danger">{{ graph_data.stats.suspicious_nodes }}</div>
+                            <small>Suspicious Nodes</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Suspicious Nodes -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Suspicious Pattern Detection</h5>
+                </div>
+                <div class="card-body">
+                    {% if suspicious_nodes %}
+                    <h6>Detected Suspicious Nodes:</h6>
+                    <div class="list-group">
+                        {% for node in suspicious_nodes %}
+                        <div class="list-group-item list-group-item-danger">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>{{ node }}</strong>
+                                <span class="badge bg-dark">High Risk</span>
+                            </div>
+                            <small class="text-muted">Multiple fake user patterns detected</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        No suspicious patterns detected in the current network.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Centrality Analysis -->
+            {% if centrality %}
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Centrality Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Most Central Nodes:</h6>
+                    
+                    <div class="accordion" id="centralityAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#degreeCentrality">
+                                    Degree Centrality (Most Connected)
+                                </button>
+                            </h2>
+                            <div id="degreeCentrality" class="accordion-collapse collapse" data-bs-parent="#centralityAccordion">
+                                <div class="accordion-body">
+                                    <ul class="list-unstyled">
+                                        {% for node, score in centrality.degree_centrality.items() %}
+                                        <li>{{ node }}: {{ "%.3f"|format(score) }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#betweennessCentrality">
+                                    Betweenness Centrality (Bridge Nodes)
+                                </button>
+                            </h2>
+                            <div id="betweennessCentrality" class="accordion-collapse collapse" data-bs-parent="#centralityAccordion">
+                                <div class="accordion-body">
+                                    <ul class="list-unstyled">
+                                        {% for node, score in centrality.betweenness_centrality.items() %}
+                                        <li>{{ node }}: {{ "%.3f"|format(score) }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Network Analysis Info -->
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Analysis Methods</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Algorithms Used:</h6>
+                    <ul class="small">
+                        <li>Community Detection (Louvain)</li>
+                        <li>Centrality Measures</li>
+                        <li>Clustering Coefficient</li>
+                        <li>Anomaly Detection</li>
+                        <li>Pattern Matching</li>
+                    </ul>
+                    
+                    <div class="alert alert-warning small mt-3">
+                        <i class="fas fa-lightbulb"></i>
+                        <strong>Tip:</strong> Fake users often form dense, isolated clusters in social networks.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

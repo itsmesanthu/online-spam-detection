@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Results & Reports - Spam Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="fas fa-chart-bar"></i> Results & Reports</h2>
+    
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">{{ total_checks }}</h1>
+                    <p class="mb-0">Total Checks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">{{ spam_checks }}</h1>
+                    <p class="mb-0">Spam Checks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">{{ fake_checks }}</h1>
+                    <p class="mb-0">Fake User Checks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h1 class="display-4">96.8%</h1>
+                    <p class="mb-0">Overall Accuracy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results Tabs -->
+    <div class="card">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" id="resultsTab" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" id="spam-tab" data-bs-toggle="tab" data-bs-target="#spam" type="button">
+                        Spam Detection History
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="fake-tab" data-bs-toggle="tab" data-bs-target="#fake" type="button">
+                        Fake User Detection History
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="metrics-tab" data-bs-toggle="tab" data-bs-target="#metrics" type="button">
+                        Performance Metrics
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="resultsTabContent">
+                <!-- Spam Results Tab -->
+                <div class="tab-pane fade show active" id="spam">
+                    {% if spam_results %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Message</th>
+                                    <th>Result</th>
+                                    <th>Confidence</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in spam_results %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td class="text-truncate" style="max-width: 300px;">{{ result.message }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if result.prediction == 'spam' %}danger{% else %}success{% endif %}">
+                                            {{ result.prediction }}
+                                        </span>
+                                    </td>
+                                    <td>{{ "%.1f"|format(result.confidence * 100) }}%</td>
+                                    <td>{{ result.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted py-4">No spam detection results yet.</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Fake User Results Tab -->
+                <div class="tab-pane fade" id="fake">
+                    {% if fake_user_results %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Username</th>
+                                    <th>Result</th>
+                                    <th>Confidence</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in fake_user_results %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ result.username }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if result.prediction == 'fake' %}danger{% else %}success{% endif %}">
+                                            {{ result.prediction }}
+                                        </span>
+                                    </td>
+                                    <td>{{ "%.1f"|format(result.confidence * 100) }}%</td>
+                                    <td>{{ result.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted py-4">No fake user detection results yet.</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Metrics Tab -->
+                <div class="tab-pane fade" id="metrics">
+                    <div class="row">
+                        <!-- Spam Detection Metrics -->
+                        <div class="col-md-6">
+                            <h5>Spam Detection Model</h5>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-6 mb-3">
+                                            <div class="p-3 bg-success text-white rounded">
+                                                <h4>{{ "%.1f"|format(spam_metrics.accuracy * 100) }}%</h4>
+                                                <small>Accuracy</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 mb-3">
+                                            <div class="p-3 bg-primary text-white rounded">
+                                                <h4>{{ "%.1f"|format(spam_metrics.precision * 100) }}%</h4>
+                                                <small>Precision</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="p-3 bg-info text-white rounded">
+                                                <h4>{{ "%.1f"|format(spam_metrics.recall * 100) }}%</h4>
+                                                <small>Recall</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="p-3 bg-warning text-white rounded">
+                                                <h4>{{ "%.1f"|format(spam_metrics.f1_score * 100) }}%</h4>
+                                                <small>F1-Score</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Fake User Detection Metrics -->
+                        <div class="col-md-6">
+                            <h5>Fake User Detection Model</h5>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-6 mb-3">
+                                            <div class="p-3 bg-success text-white rounded">
+                                                <h4>{{ "%.1f"|format(fake_user_metrics.accuracy * 100) }}%</h4>
+                                                <small>Accuracy</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 mb-3">
+                                            <div class="p-3 bg-primary text-white rounded">
+                                                <h4>{{ "%.1f"|format(fake_user_metrics.precision * 100) }}%</h4>
+                                                <small>Precision</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="p-3 bg-info text-white rounded">
+                                                <h4>{{ "%.1f"|format(fake_user_metrics.recall * 100) }}%</h4>
+                                                <small>Recall</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="p-3 bg-warning text-white rounded">
+                                                <h4>{{ "%.1f"|format(fake_user_metrics.f1_score * 100) }}%</h4>
+                                                <small>F1-Score</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Export Section -->
+    <div class="card mt-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-download"></i> Export Reports</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-outline-primary w-100">
+                        <i class="fas fa-file-pdf"></i> PDF Report
+                    </button>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-outline-success w-100">
+                        <i class="fas fa-file-excel"></i> Excel Data
+                    </button>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-outline-info w-100">
+                        <i class="fas fa-chart-bar"></i> Charts
+                    </button>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

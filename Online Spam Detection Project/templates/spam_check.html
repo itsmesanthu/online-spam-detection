@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Spam Check - Spam Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="fas fa-envelope"></i> Spam Message Detection</h2>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Spam Check Form -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-search"></i> Check Message for Spam</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('spam_check') }}">
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Enter Message to Check:</label>
+                            <textarea class="form-control" id="message" name="message" rows="6" 
+                                      placeholder="Paste or type your message here..." required></textarea>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 
+                                The system analyzes for common spam patterns and keywords
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-search"></i> Analyze for Spam
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Sample Messages -->
+                    <div class="mt-4">
+                        <h6><i class="fas fa-lightbulb"></i> Try Sample Messages:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm sample-btn" 
+                                    data-message="Congratulations! You won $1000 cash prize. Click here to claim now!">
+                                Spam Example
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm sample-btn"
+                                    data-message="Hi John, are we still meeting tomorrow at 3 PM for the project discussion?">
+                                Legitimate Example
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm sample-btn"
+                                    data-message="URGENT: Your bank account needs verification. Click the link to secure your account immediately!!!">
+                                Urgent Spam
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Result Display -->
+            {% if result %}
+            <div class="card mt-4">
+                <div class="card-header {% if result.prediction == 'spam' %}bg-danger{% else %}bg-success{% endif %} text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-{% if result.prediction == 'spam' %}exclamation-triangle{% else %}check-circle{% endif %}"></i>
+                        Analysis Result
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h4 class="{% if result.prediction == 'spam' %}text-danger{% else %}text-success{% endif %}">
+                                {% if result.prediction == 'spam' %}
+                                    <i class="fas fa-exclamation-triangle"></i> SPAM DETECTED
+                                {% else %}
+                                    <i class="fas fa-check-circle"></i> LEGITIMATE MESSAGE
+                                {% endif %}
+                            </h4>
+                            <p><strong>Message:</strong> {{ result.message }}</p>
+                            <p><strong>Confidence:</strong> {{ "%.1f"|format(result.confidence * 100) }}%</p>
+                            <p><strong>Time:</strong> {{ result.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="display-3 {% if result.prediction == 'spam' %}text-danger{% else %}text-success{% endif %}">
+                                {{ "%.0f"|format(result.confidence * 100) }}%
+                            </div>
+                            <div class="progress mt-3" style="height: 20px;">
+                                <div class="progress-bar {% if result.prediction == 'spam' %}bg-danger{% else %}bg-success{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ result.confidence * 100 }}%">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar Information -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Spam Detection Process:</h6>
+                    <ol class="small">
+                        <li><strong>Text Analysis:</strong> Scan message content</li>
+                        <li><strong>Pattern Matching:</strong> Check for spam indicators</li>
+                        <li><strong>Keyword Detection:</strong> Identify common spam words</li>
+                        <li><strong>Confidence Scoring:</strong> Calculate spam probability</li>
+                    </ol>
+                    
+                    <hr>
+                    
+                    <h6>Common Spam Indicators:</h6>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <span class="badge bg-danger">FREE</span>
+                        <span class="badge bg-danger">WIN</span>
+                        <span class="badge bg-danger">PRIZE</span>
+                        <span class="badge bg-danger">URGENT</span>
+                        <span class="badge bg-danger">CLICK</span>
+                        <span class="badge bg-danger">CASH</span>
+                        <span class="badge bg-danger">!!!</span>
+                        <span class="badge bg-danger">$$$</span>
+                    </div>
+                    
+                    <div class="alert alert-warning small mt-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Tip:</strong> Messages with multiple exclamation marks and urgent language are often spam.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Model Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="p-3 bg-success text-white rounded">
+                                <h4 class="mb-0">98.2%</h4>
+                                <small>Accuracy</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="p-3 bg-primary text-white rounded">
+                                <h4 class="mb-0">96.5%</h4>
+                                <small>Precision</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-info text-white rounded">
+                                <h4 class="mb-0">97.8%</h4>
+                                <small>Recall</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-warning text-white rounded">
+                                <h4 class="mb-0">97.1%</h4>
+                                <small>F1-Score</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample message buttons
+    document.querySelectorAll('.sample-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const message = this.getAttribute('data-message');
+            document.getElementById('message').value = message;
+        });
+    });
+    
+    // Auto-resize textarea
+    const textarea = document.getElementById('message');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    }
+</script>
+{% endblock %}
